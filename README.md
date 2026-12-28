@@ -7,6 +7,37 @@ HR consultancy and recruitment platform. Spec: `documentation/SPEC.md`. Progress
 Phases 1 to 5 are built: public website, job portal, forms and the admin dashboard. Nothing is deployed.
 Email, analytics and SEO come in Phase 6. All company details are placeholders.
 
+## Project structure
+
+```
+.
+├── frontend/                React + TypeScript + Vite
+│   ├── src/
+│   │   ├── pages/           public pages (home, services, industries, jobs, forms, legal)
+│   │   ├── admin/           staff dashboard
+│   │   ├── components/      shared UI and form pieces
+│   │   ├── layouts/         navbar, footer, mobile menu
+│   │   ├── data/            built-in page text and demo content
+│   │   ├── services/        API calls and content loading
+│   │   ├── hooks/  schemas/  types/  styles/  assets/
+│   │   └── test/            component tests
+│   ├── public/              favicon and security headers
+│   └── scripts/             end-to-end and visual checks
+├── backend/                 Hono API on Cloudflare Workers
+│   ├── src/
+│   │   ├── modules/         admin, auth, content, jobs, resumes, submissions, maintenance
+│   │   ├── middleware/      sign-in, roles, request checks
+│   │   ├── config/  utils/
+│   │   └── index.ts         entry point
+│   ├── scripts/             create a staff account, write local settings
+│   └── test/                API, permission and database tests
+├── shared/                  rules used by both frontend and backend
+├── database/                Supabase migrations, demo data, backup guide
+├── documentation/           spec, checklist, free-tier limits, image sources
+├── .env.example             variables to set (no real values)
+└── package.json             root scripts
+```
+
 ## Run
 
 Needs Node 22 or newer, Docker, and Google Chrome for the browser checks.
@@ -63,13 +94,3 @@ Prepare the hosted database first (`database/README.md`). Then, from `backend/`,
 (leave `ALLOWED_ORIGINS` unset). For the bot check, create a free Turnstile widget in the Cloudflare
 dashboard and set `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`; local setup uses Cloudflare's test
 keys, which always pass. Without a secret key the forms refuse every submission. From the root: `npm run deploy`. Deployment has not been tried yet.
-
-## Layout
-
-```
-frontend/src/  admin/ components/ layouts/ pages/ services/ schemas/ hooks/ data/ types/ styles/ assets/ test/
-backend/src/   modules/ (admin, auth, content, jobs, resumes, submissions, maintenance) middleware/ config/ utils/ index.ts
-shared/        form validation used by both sides
-database/      migrations, seed, backup and restore guide
-documentation/ spec, checklist, free-tier limits, image sources
-```
