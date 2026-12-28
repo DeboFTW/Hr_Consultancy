@@ -22,7 +22,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export default function SubmitCv() {
-  usePageTitle('Submit CV', 'Send your CV so our recruiters can consider you for suitable roles.')
+  usePageTitle()
   const { industries } = useContent()
   const { register, handleSubmit, formState, reset } = useForm({
     resolver: zodResolver(candidateSchema),

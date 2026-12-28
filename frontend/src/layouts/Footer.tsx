@@ -1,3 +1,4 @@
+import { askAgain } from '../services/analytics'
 import { Mail, MapPin, Phone } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
@@ -30,7 +31,7 @@ const list = (links: LinkItem[]) => (
 )
 
 export function Footer() {
-  const { settings } = useContent()
+  const { settings, analyticsId } = useContent()
   const { email, phone, address } = settings
   return (
     <footer className="on-dark grid-texture bg-charcoal text-inverse">
@@ -75,6 +76,7 @@ export function Footer() {
           <p className="flex gap-4">
             <Link to="/privacy-policy" className="hover:underline">Privacy Policy</Link>
             <Link to="/terms" className="hover:underline">Terms</Link>
+            {analyticsId && <button type="button" className="hover:underline" onClick={askAgain}>Cookie settings</button>}
           </p>
         </div>
       </div>

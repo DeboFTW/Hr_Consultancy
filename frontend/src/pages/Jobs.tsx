@@ -36,7 +36,7 @@ function useJobs(query: string) {
 }
 
 export default function Jobs() {
-  usePageTitle('Jobs', 'Search open roles by keyword, industry, location, experience, type and salary.')
+  usePageTitle()
   const { industries } = useContent()
   const [params, setParams] = useSearchParams()
   const query = params.toString()

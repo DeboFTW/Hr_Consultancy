@@ -10,7 +10,7 @@ import { useContent } from '../hooks/content'
 import { usePageTitle } from '../hooks/usePageTitle'
 
 export default function HireTalent() {
-  usePageTitle('Hire Talent', 'Tell us the roles you need to fill.')
+  usePageTitle()
   const { industries } = useContent()
   const [params] = useSearchParams()
   const preset = industries.find((i) => i.slug === params.get('industry'))?.name ?? ''

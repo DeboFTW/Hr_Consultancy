@@ -97,6 +97,8 @@ export interface SiteContent {
   industries: Industry[]
   offices: Office[]
   turnstileSiteKey: string
+  /** Google Analytics ID; empty when analytics is off. */
+  analyticsId: string
   resumeMaxBytes: number
   counters: Counter[]
   testimonials: Testimonial[]

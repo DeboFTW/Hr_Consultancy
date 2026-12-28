@@ -5,6 +5,8 @@ import {
 } from '../../../../shared/forms'
 import type { Env } from '../../config/env'
 import { clientIp, enforceLimit } from '../../middleware/security'
+import { alertStaff, dashboardUrl, mailCandidate } from '../email/send'
+import * as email from '../email/templates'
 import { requireHuman } from '../../middleware/turnstile'
 import { ApiError, parseBody, unwrap } from '../../utils/errors'
 import { adminClient } from '../../utils/supabase'
@@ -27,6 +29,7 @@ export const submissionRoutes = new Hono<{ Bindings: Env }>()
     const { turnstileToken, ...form } = await parseBody(c.req, contactSchema.extend({ turnstileToken: token }))
     await requireHuman(c.env, turnstileToken, ip)
     const row = unwrap(await adminClient(c.env).from('enquiries').insert({ type: 'contact', ...form }).select('reference').single())
+    await alertStaff(c, () => email.contactMessage(form.name, row.reference, dashboardUrl(c.env, 'enquiries')))
     return c.json({ reference: row.reference }, 201)
   })
   .post('/consultation', async (c) => {
@@ -35,10 +38,11 @@ export const submissionRoutes = new Hono<{ Bindings: Env }>()
     const { turnstileToken, service, ...form } = await parseBody(c.req, schema)
     await requireHuman(c.env, turnstileToken, ip)
     const db = adminClient(c.env)
-    const { data: match, error } = await db.from('services').select('id').eq('slug', service).maybeSingle()
+    const { data: match, error } = await db.from('services').select('id, title').eq('slug', service).maybeSingle()
     if (error) throw error
     if (!match) throw new ApiError(400, 'Unknown service.')
     const row = unwrap(await db.from('consultation_requests').insert({ ...form, service_id: match.id }).select('reference').single())
+    await alertStaff(c, () => email.consultationRequest(form.name, match.title, row.reference, dashboardUrl(c.env, 'enquiries')))
     return c.json({ reference: row.reference }, 201)
   })
   .post('/employer', async (c) => {
@@ -48,6 +52,7 @@ export const submissionRoutes = new Hono<{ Bindings: Env }>()
     await requireHuman(c.env, turnstileToken, ip)
     const payload = { ...form, consentText: CONSENT_TEXT }
     const reference = unwrap(await adminClient(c.env).rpc('submit_employer_enquiry', { payload }))
+    await alertStaff(c, () => email.employerEnquiry(form.contactPerson, form.companyName, String(reference), dashboardUrl(c.env, 'enquiries')))
     return c.json({ reference }, 201)
   })
   // No Turnstile token here: the upload that "uploadId" names already needed one,
@@ -61,6 +66,8 @@ export const submissionRoutes = new Hono<{ Bindings: Env }>()
     const { data: reference, error } = await adminClient(c.env).rpc('submit_candidate', { payload })
     if (error?.message === 'resume_unavailable') throw new ApiError(409, 'Please upload your resume again.')
     if (error) throw error
+    await alertStaff(c, () => email.cvSubmitted(form.fullName, String(reference), dashboardUrl(c.env, 'candidates')))
+    await mailCandidate(c, async (company) => ({ to: form.email, message: email.cvReceived(company, String(reference)) }))
     // The same answer whether or not this email has sent a CV before.
     return c.json({ reference }, 201)
   })
@@ -79,5 +86,8 @@ export const submissionRoutes = new Hono<{ Bindings: Env }>()
       throw new ApiError(409, 'An application with this email has already been received for this job.')
     }
     if (error) throw error
+    const jobTitle = async () => unwrap(await adminClient(c.env).from('jobs').select('title').eq('id', form.jobId).single()).title as string
+    await alertStaff(c, async () => email.newApplication(form.fullName, await jobTitle(), String(reference), dashboardUrl(c.env, 'applications')))
+    await mailCandidate(c, async (company) => ({ to: form.email, message: email.applicationReceived(company, await jobTitle(), String(reference)) }))
     return c.json({ reference }, 201)
   })

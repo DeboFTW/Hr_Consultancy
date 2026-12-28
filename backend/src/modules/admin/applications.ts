@@ -5,6 +5,8 @@ import { requirePermission, type AuthEnv } from '../../middleware/auth'
 import { parseBody, unwrap } from '../../utils/errors'
 import { contains, words } from '../../utils/search'
 import { adminClient } from '../../utils/supabase'
+import { mailCandidate } from '../email/send'
+import * as email from '../email/templates'
 import { note } from './candidates'
 import { audit, found, list, pageRange, uuid, type Ctx } from './common'
 
@@ -22,6 +24,12 @@ async function titles<T extends { job_id: string }>(c: Ctx, rows: T[]) {
   const ids = [...new Set(rows.map((r) => r.job_id))]
   const jobs = ids.length ? unwrap(await adminClient(c.env).from('jobs').select('id, title').in('id', ids)) : []
   return rows.map((r) => ({ ...r, title: jobs.find((j) => j.id === r.job_id)?.title ?? '' }))
+}
+
+/** Who to write to about an application, and for which job. */
+async function recipient(c: Ctx, id: string) {
+  const row = found(await adminClient(c.env).from('job_applications').select('job_id, candidates(email)').eq('id', id).maybeSingle()) as any
+  return { to: row.candidates.email as string, job: (await titles(c, [row]))[0].title as string }
 }
 
 export const applicationRoutes = new Hono<AuthEnv>()
@@ -58,9 +66,16 @@ export const applicationRoutes = new Hono<AuthEnv>()
   .post('/:id/status', async (c) => {
     const id = uuid(c.req.param('id'))
     const { status } = await parseBody(c.req, z.object({ status: z.enum(Object.keys(applicationStatuses) as [keyof typeof applicationStatuses]) }))
+    const before = found(await c.get('db').from('job_applications').select('status').eq('id', id).maybeSingle())
     // The database writes the history row, naming the person from their session.
     found(await c.get('db').from('job_applications').update({ status }).eq('id', id).select('id').maybeSingle())
     await audit(c, 'application.status', 'application', id, { status })
+    if (before.status !== status) {
+      await mailCandidate(c, async (company) => {
+        const { to, job } = await recipient(c, id)
+        return { to, message: email.statusUpdated(company, job, applicationStatuses[status]) }
+      })
+    }
     return c.json({ ok: true })
   })
   .post('/:id/notes', async (c) => {
@@ -83,6 +98,10 @@ export const applicationRoutes = new Hono<AuthEnv>()
       unwrap(await db.from('job_applications').update({ status: 'interview_scheduled' }).eq('id', id).select('id'))
     }
     await audit(c, 'interview.schedule', 'application', id)
+    await mailCandidate(c, async (company) => {
+      const { to, job } = await recipient(c, id)
+      return { to, message: email.interviewScheduled(company, job, { date, time, ...fields, mode: interviewModes[fields.mode] }) }
+    })
     return c.json({ ok: true }, 201)
   })
   .delete('/:id/interviews/:interviewId', async (c) => {

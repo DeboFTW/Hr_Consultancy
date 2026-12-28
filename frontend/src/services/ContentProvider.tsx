@@ -15,6 +15,7 @@ export function mergeContent(base: SiteContent, data: SiteContent): SiteContent 
     about: { ...base.about, ...data.about },
     offices: data.offices ?? base.offices,
     turnstileSiteKey: data.turnstileSiteKey ?? '',
+    analyticsId: data.analyticsId ?? '',
     resumeMaxBytes: data.resumeMaxBytes ?? base.resumeMaxBytes,
     slides: data.slides.length ? data.slides : base.slides,
     services: data.services.length ? data.services : base.services,

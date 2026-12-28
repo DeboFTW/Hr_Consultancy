@@ -1,6 +1,8 @@
 import { Suspense, useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
+import { Analytics } from '../components/Analytics'
 import { Loader } from '../components/Loader'
+import { normalisePath } from '../../../shared/seo'
 import { Footer } from './Footer'
 import { Navbar } from './Navbar'
 import { TopBar } from './TopBar'
@@ -9,6 +11,8 @@ export function SiteLayout() {
   const { pathname } = useLocation()
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
+    // The Worker sets this for the first page; keep it right while browsing.
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', window.location.origin + normalisePath(pathname))
   }, [pathname])
   return (
     <>
@@ -23,6 +27,7 @@ export function SiteLayout() {
         </Suspense>
       </main>
       <Footer />
+      <Analytics />
     </>
   )
 }

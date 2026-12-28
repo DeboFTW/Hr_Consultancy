@@ -9,6 +9,7 @@ import { authRoutes } from './modules/auth/routes'
 import { contentRoutes } from './modules/content/routes'
 import { jobRoutes } from './modules/jobs/routes'
 import { runMaintenance } from './modules/maintenance/cron'
+import { handleSite } from './modules/seo/handle'
 import { submissionRoutes } from './modules/submissions/routes'
 import { uploadRoutes } from './modules/resumes/routes'
 
@@ -38,7 +39,10 @@ app.onError((err, c) => {
 })
 
 export default {
-  fetch: app.fetch,
+  fetch(request: Request, env: Env, ctx: Parameters<typeof app.fetch>[2]) {
+    const { pathname } = new URL(request.url)
+    return pathname === '/api' || pathname.startsWith('/api/') ? app.fetch(request, env, ctx) : handleSite(request, env)
+  },
   scheduled(_event: unknown, env: Env, ctx: { waitUntil(p: Promise<unknown>): void }) {
     ctx.waitUntil(runMaintenance(env))
   },

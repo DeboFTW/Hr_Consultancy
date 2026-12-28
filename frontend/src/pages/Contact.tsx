@@ -6,7 +6,7 @@ import { usePageTitle } from '../hooks/usePageTitle'
 import { ContactForm } from './forms/ContactForm'
 
 export default function Contact() {
-  usePageTitle('Contact', 'Phone, email, offices and a contact form.')
+  usePageTitle()
   const { offices, settings } = useContent()
   const { email, phone, social } = settings
   const map = offices[0]?.mapQuery || offices[0]?.address

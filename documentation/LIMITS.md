@@ -43,6 +43,7 @@ Checked on **2026-12-28** against official pages. Limits change; re-check before
 |---|---|
 | 10 ms CPU | No password hashing or file parsing in the Worker. Supabase Auth handles passwords; file checks read only a few bytes. |
 | 1 GB storage | At the 2 MB cap that is at least 500 resumes, typically a few thousand. Abandoned uploads are deleted; the admin overview will show usage (Phase 5). |
+| 100,000 Worker requests a day | Page views now run the Worker (for metadata), as well as API calls. Built files under `/assets` do not. |
 | 500 MB database | Enough for this data for years. The audit log is the fastest-growing table. |
 | Pausing after a week of low activity | Supabase says a few database requests a day are typically enough. Site visits count, and a daily Worker cron queries the database. Not guaranteed: watch for the warning email. Restore steps (up to 1 year) are in `database/README.md`. [Source](https://supabase.com/docs/guides/platform/free-project-pausing) |
 | No backups | Manual `supabase db dump` plus a storage export, weekly. Steps in `database/README.md`. |

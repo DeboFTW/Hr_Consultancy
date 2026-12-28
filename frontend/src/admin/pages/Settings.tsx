@@ -45,6 +45,13 @@ const groups: { title: string; fields: FieldDef[] }[] = [
     ],
   },
   {
+    title: 'Email and analytics',
+    fields: [
+      { key: 'candidate_emails', label: 'Email candidates (turn on only after your sending domain is verified)', type: 'checkbox' },
+      { key: 'ga_id', label: 'Google Analytics tracking ID', hint: 'Like G-XXXXXXXXXX. Visitors are asked before it loads.' },
+    ],
+  },
+  {
     title: 'Data and privacy',
     fields: [
       { key: 'resume_max_bytes', label: 'Largest resume file', type: 'select', choices: [1, 2, 3, 4, 5].map((n) => [String(n * 1_048_576), `${n} MB`]) },

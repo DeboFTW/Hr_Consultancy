@@ -133,6 +133,8 @@ add('logo_dark_url', 'settings.manage', image)
 add('resume_max_bytes', 'settings.manage', z.number().int().min(1_048_576).max(5_242_880))
 add('retention_months', 'settings.manage', z.number().int().min(1).max(120))
 add('is_demo', 'settings.manage', z.boolean())
+add('ga_id', 'settings.manage', text(30).refine((v) => v === '' || /^G-[A-Z0-9]{4,20}$/.test(v), 'A Google Analytics ID looks like G-XXXXXXXXXX.'))
+add('candidate_emails', 'settings.manage', z.boolean())
 
 export const settingsRoutes = new Hono<AuthEnv>()
   .use(requirePermission('content.manage'))

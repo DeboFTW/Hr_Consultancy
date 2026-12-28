@@ -43,7 +43,7 @@ export function Privacy() {
         ['How long we keep it', ['Candidate records are reviewed after 24 months and removed if no longer needed.']],
         ['Your choices', [`You can ask to see, correct or delete your information, or withdraw your consent, by writing to ${contact}. Deleting your record also deletes your stored resume.`]],
         ['Cookies and third parties', [
-          'The public website sets no advertising or analytics cookies. Staff sign-in uses essential cookies. Cloudflare Turnstile runs on pages with forms, and the Contact page shows a Google Maps frame; both providers may process technical data under their own policies.',
+          'The public website sets no advertising cookies. If analytics is turned on, Google Analytics loads and sets cookies only after you allow it, and you can change your choice from the link at the foot of every page. Staff sign-in uses essential cookies. Email notifications are sent through Resend. Cloudflare Turnstile runs on pages with forms, and the Contact page shows a Google Maps frame; both providers may process technical data under their own policies.',
         ]],
         ['Complaints', [`Write to ${contact} first. You may also have the right to complain to the data protection authority that applies to you.`]],
       ]}

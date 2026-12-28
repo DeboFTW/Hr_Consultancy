@@ -66,9 +66,13 @@ Interview invitations and status emails are Phase 6. Not yet checked: real phone
 screen reader, Lighthouse, a hosted Supabase project.
 
 ## Phase 6: Integrations
-- [ ] Resend templates, failure logging, candidate email switch (off)
-- [ ] WhatsApp, Maps embed, consent-gated Analytics
-- [ ] SEO: metadata, prerender, Worker injection, sitemap, robots, JSON-LD
+- [x] Resend templates, failure logging, candidate email switch (off)
+- [x] WhatsApp, Maps embed, consent-gated Analytics
+- [x] SEO: metadata, Worker injection, sitemap, robots, JSON-LD
+
+Static pages are not prerendered to HTML files: the Worker writes each page's metadata into the response,
+so admin edits show without a rebuild. Page body text still needs JavaScript. Not yet checked: a real
+Resend key, a real Analytics ID, Google's rich results test, real link previews.
 
 ## Phase 7: Release
 - [ ] Full tests including end to end

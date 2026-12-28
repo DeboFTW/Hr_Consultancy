@@ -8,7 +8,7 @@ const tones = ['coral', 'lavender', 'mint'] as const
 
 export default function Industries() {
   const { industries } = useContent()
-  usePageTitle('Industries', `Recruitment across ${industries.length} industries.`)
+  usePageTitle()
   return (
     <>
       <PageBanner title="Industries" intro="Every sector hires differently. Choose yours to see the roles and challenges we plan for." />

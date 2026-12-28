@@ -89,8 +89,27 @@ flagged (Candidates, "Due for retention review"); nothing is deleted automatical
 
 ## Deploy
 
-Prepare the hosted database first (`database/README.md`). Then, from `backend/`, run
+Prepare the hosted database first (`database/README.md`). When an update adds a migration, run
+`npx supabase db push --workdir database` **before** deploying. Then, from `backend/`, run
 `npx wrangler login` and `npx wrangler secret put` for each backend variable in `.env.example`
 (leave `ALLOWED_ORIGINS` unset). For the bot check, create a free Turnstile widget in the Cloudflare
-dashboard and set `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`; local setup uses Cloudflare's test
-keys, which always pass. Without a secret key the forms refuse every submission. From the root: `npm run deploy`. Deployment has not been tried yet.
+dashboard and set `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`. Without a secret key the forms
+refuse every submission. From the root: `npm run deploy`.
+
+## Email, analytics and search
+
+**Email alerts** (free Resend account): set `RESEND_API_KEY` and `ADMIN_ALERT_EMAIL` with
+`wrangler secret put`. Without a verified domain, Resend delivers only to your Resend account's own
+address, so use that address. Alerts hold a name, a reference and a link, not contact details.
+Submissions are saved even if email fails; failures appear in the Worker logs.
+
+**Candidate emails** stay off. After verifying a domain in Resend, set `EMAIL_FROM` to an address on
+it, then tick "Email candidates" under Settings in `/admin`.
+
+**Analytics** (optional): enter the Google Analytics ID under Settings. Visitors are asked first. In
+Google Analytics, turn off "Page changes based on browser history events" under Enhanced measurement,
+or page views are counted twice.
+
+**Search engines:** `/sitemap.xml`, `/robots.txt`, page titles, link previews and job data are produced
+by the Worker. While the "demo data" setting is on, pages ask not to be indexed. The preview image is
+`frontend/public/og.png`; replace it if the company name changes.

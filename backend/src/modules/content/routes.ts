@@ -57,6 +57,7 @@ export const contentRoutes = new Hono<{ Bindings: Env }>()
     about: s.about,
     offices: s.offices,
     turnstileSiteKey: c.env.TURNSTILE_SITE_KEY ?? '',
+    analyticsId: typeof s.ga_id === 'string' ? s.ga_id : '',
     resumeMaxBytes: s.resume_max_bytes,
     slides: unwrap(slides),
     services: unwrap(services),

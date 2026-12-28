@@ -9,7 +9,7 @@ import { usePageTitle } from '../hooks/usePageTitle'
 
 export default function About() {
   const { about, isDemo, settings } = useContent()
-  usePageTitle('About', about.intro)
+  usePageTitle()
   return (
     <>
       <PageBanner title="About us" intro={about.intro} art={<HeroArt art="team" />} />

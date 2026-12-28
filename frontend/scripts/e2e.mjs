@@ -75,6 +75,45 @@ try {
   await page.getByText('Established in 2000').waitFor()
   step('homepage shows database content under the security policy')
 
+  // Crawlers and link previews read these without running JavaScript.
+  const served = async (path) => {
+    const response = await fetch(`${base}${path}`)
+    return { status: response.status, headers: response.headers, body: await response.text() }
+  }
+  const about = await served('/about')
+  assert.match(about.body, /<title>About \| /)
+  assert.match(about.body, /rel="canonical" href="http:\/\/localhost:8787\/about"/)
+  for (const header of ['content-security-policy', 'x-frame-options', 'x-content-type-options']) {
+    assert(about.headers.get(header), `page lost the ${header} header`)
+  }
+  assert.equal((await served('/no-such-page')).status, 404)
+  assert.equal((await served('/admin')).headers.get('x-robots-tag'), 'noindex')
+  assert.match((await served('/sitemap.xml')).body, /\/industries\/cement</)
+  assert.match((await served('/robots.txt')).body, /Sitemap: /)
+  assert.equal((await served('/og.png')).headers.get('content-type'), 'image/png')
+  step('page metadata, 404s, sitemap, robots.txt and security headers')
+
+  await db.from('website_settings').update({ value: 'G-E2E0000' }).eq('key', 'ga_id').throwOnError()
+  try {
+    const visitor = await browser.newPage()
+    visitor.on('console', (m) => m.type() === 'error' && problems.push(m.text()))
+    const requested = []
+    await visitor.route(/google(tagmanager|-analytics)\.com/, (route) => {
+      requested.push(route.request().url())
+      return route.fulfill({ contentType: 'text/javascript', body: '' })
+    })
+    await visitor.goto(`${base}/about`)
+    await visitor.getByText('May we use analytics cookies?').waitFor()
+    assert.deepEqual(requested, [], 'Google was contacted before consent')
+    const loaded = visitor.waitForRequest(/gtag\/js\?id=G-E2E0000/)
+    await visitor.getByRole('button', { name: 'Allow' }).click()
+    await loaded
+    await visitor.close()
+  } finally {
+    await db.from('website_settings').update({ value: '' }).eq('key', 'ga_id').throwOnError()
+  }
+  step('analytics loads only after consent')
+
   const human = () => page.waitForFunction(() => document.querySelector('[name="cf-turnstile-response"]')?.value)
   const fill = async (fields) => {
     for (const [label, value] of Object.entries(fields)) await page.getByLabel(label, { exact: true }).fill(value)

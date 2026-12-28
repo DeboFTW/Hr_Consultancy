@@ -11,6 +11,7 @@ const copy = {
   industries,
   offices: [] as SiteContent['offices'],
   turnstileSiteKey: '',
+  analyticsId: '',
   resumeMaxBytes: 2 * 1024 * 1024,
 }
 
