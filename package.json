@@ -1,0 +1,29 @@
+{
+  "name": "hr-consultancy",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w frontend",
+    "dev:api": "npm run dev -w backend",
+    "build": "npm run build -w frontend",
+    "typecheck": "npm run typecheck -ws",
+    "test": "npm run test -ws",
+    "visual": "npm run visual -w frontend",
+    "db:start": "supabase start --workdir database",
+    "db:stop": "supabase stop --workdir database",
+    "db:reset": "supabase db reset --workdir database",
+    "e2e": "node frontend/scripts/e2e.mjs",
+    "local-env": "npm run local-env -w backend",
+    "deploy": "npm run build && npm run deploy -w backend"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "supabase": "^3.8.0"
+  }
+}

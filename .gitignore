@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-visual/
+.env
+.env.*
+!.env.example
+.dev.vars
+.wrangler/
+coverage/
+screenshots/
+*.log
+database/supabase/.temp/
+database/supabase/.branches/
+backups/
